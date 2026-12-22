@@ -22,7 +22,7 @@ Worth Upgrading? Advisor: Score potential CPU, GPU, CPU+GPU, or RAM upgrades acr
 
 PC Build Finder: Generate balanced PC builds by budget, brand, socket, target resolution, and workload priority—with one-click Copy Build + Affiliate Links.
 
-Saved PCs & Custom Parts: Save, rename, compare, and reload rigs in localStorage. Add custom CPUs, GPUs, and games that persist across refreshes.
+Saved PCs & Custom Parts: Save, rename, compare, and reload rigs locally, or sign in with Google to sync saved builds through Firebase Firestore. Add custom CPUs, GPUs, and games that persist across refreshes.
 
 Shareable Rig URLs: Automatically syncs your build (cpu, gpu, ram, game, res, qual) to the URL query string with a one-click Share Link button.
 
@@ -41,6 +41,25 @@ Getting Started / Deployment
 Local Use: Download and open rigbench_fps_estimator.html in any modern web browser.
 
 Free Static Hosting: Upload rigbench_fps_estimator.html (renamed to index.html if desired) to Cloudflare Pages, Netlify, or GitHub Pages.
+
+Firebase Cloud Saves (Optional)
+
+1. Create a Firebase project and register a web app. In Firebase Authentication, enable Google sign-in and add your deployed site (and localhost for testing) to Authorized domains.
+2. Create a Firestore database. Add the following rules so users can access only their own saved builds:
+
+```text
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /users/{userId}/builds/{buildId} {
+      allow read, write: if request.auth != null && request.auth.uid == userId;
+    }
+  }
+}
+```
+
+3. Copy the web app's `apiKey`, `authDomain`, `projectId`, and `appId` into `FIREBASE_CONFIG` near the top of the inline script in `index.html`. This client configuration is public; never put service-account credentials in the static app.
+4. Deploy the updated `index.html`. Sign in from Saved PCs to sync builds. Existing browser builds are imported only after you confirm the prompt; cloud builds with matching IDs are kept. Signing out returns to this browser's local builds.
 
 Owner Controls (Optional)
 

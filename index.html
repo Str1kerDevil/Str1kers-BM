@@ -1904,6 +1904,9 @@
           <span>Saved PCs</span>
           <span id="savedPcsCount" class="tech-badge" style="margin-left: 0;">0</span>
         </button>
+        <span id="savedPcsAuthStatus" class="mono text-muted" style="font-size: 10px;">Local-only saves</span>
+        <button type="button" id="googleSignInBtn" class="btn btn-primary" style="padding: 5px 9px;">Sign in with Google</button>
+        <button type="button" id="googleSignOutBtn" class="btn hidden" style="padding: 5px 9px;">Sign out</button>
         <button type="button" id="shareRigBtn" class="btn">Share Link</button>
         <button type="button" id="headerCompareBtn" class="btn btn-compare">
           <span class="dot" aria-hidden="true"></span>
@@ -3210,7 +3213,7 @@
         <!-- Saved PCs List -->
         <div>
           <div class="space-between" style="margin-bottom: 8px;">
-            <span class="stat-label">Your Saved Rigs (Stored in Browser)</span>
+            <span id="savedPcsListTitle" class="stat-label">Your Saved Rigs (Stored in Browser)</span>
             <span id="savedPcsModalCount" class="mono text-muted" style="font-size: 10px;">0 saved</span>
           </div>
           <div id="savedPcsList" class="saved-pc-list"></div>
@@ -3236,8 +3239,8 @@
           <p>Hardware prices displayed in Str1kers Benchmarking are estimated US retail market averages for planning purposes and are not real-time Amazon prices. Always click through to Amazon to view current live pricing and availability. Frame rate (FPS), wattage, and bottleneck figures are modeled estimates and will vary by system configuration, drivers, and game patches.</p>
         </div>
         <div>
-          <div class="stat-label" style="color: var(--text); margin-bottom: 4px;">Cookies &amp; Local Storage</div>
-          <p>Str1kers Benchmarking does not collect, sell, or transmit your personal information. Preferences such as your selected Amazon storefront region and cached market averages are stored locally in your browser's <code>localStorage</code>. When you click an outbound link to Amazon, Amazon may set cookies in accordance with Amazon's Privacy Notice to attribute qualifying purchases.</p>
+          <div class="stat-label" style="color: var(--text); margin-bottom: 4px;">Saved Builds &amp; Storage</div>
+          <p>Preferences and saved builds stay in your browser unless you sign in with Google. When signed in, saved builds are stored in Firebase Firestore under your account so they can sync across devices. You can sign out to return to local-only saves. Google authentication and Firebase process data under their respective privacy terms. When you click an outbound link to Amazon, Amazon may set cookies in accordance with Amazon's Privacy Notice to attribute qualifying purchases.</p>
         </div>
         <div class="flex-row" style="justify-content: flex-end; margin-top: 6px;">
           <button type="button" id="okPrivacyBtn" class="btn btn-primary">Close</button>
@@ -3249,6 +3252,21 @@
   <script>
     (function () {
       "use strict";
+
+      const FIREBASE_CONFIG = {
+        apiKey: "AIzaSyB8px5eR1WURidLTuf5bczjSqA5Rj7_z48",
+        authDomain: "str1kers-bm.firebaseapp.com",
+        projectId: "str1kers-bm",
+        appId: "1:1080590746348:web:0d20e56fb8ee6f24405bc9"
+      };
+      const firebaseReady = Object.values(FIREBASE_CONFIG).every(Boolean) && FIREBASE_CONFIG.apiKey !== 'YOUR_API_KEY';
+      const firebaseModules = {};
+      let firebaseAuth = null;
+      let firestore = null;
+      let cloudUser = null;
+      let savedPcsUnsubscribe = null;
+      let savedPcsWriteQueue = Promise.resolve();
+      let cloudSavedPcsReady = false;
 
       /* =====================================================================
          1. CORE HARDWARE, GAME & CONSOLE DATABASES
@@ -3307,15 +3325,18 @@
         { id: 'arc-b570', name: 'Intel Arc B570 (10GB)', vendor: 'Intel', vram: 10, score: 106, tdp: 150, price: 290, rtTier: 2 },
         { id: 'arc-b580', name: 'Intel Arc B580 (12GB)', vendor: 'Intel', vram: 12, score: 122, tdp: 190, price: 379, rtTier: 2 },
         { id: 'rtx-2060', name: 'NVIDIA GeForce RTX 2060 (6GB)', vendor: 'NVIDIA', vram: 6, score: 82, tdp: 160, price: 219, rtTier: 1 },
+        { id: 'rtx-2070s', name: 'NVIDIA GeForce RTX 2070 SUPER (8GB)', vendor: 'NVIDIA', vram: 8, score: 108, tdp: 215, price: 245, rtTier: 1 },
         { id: 'rtx-2080ti', name: 'NVIDIA GeForce RTX 2080 Ti (11GB)', vendor: 'NVIDIA', vram: 11, score: 146, tdp: 250, price: 399, rtTier: 1 },
         { id: 'rtx-3050-8', name: 'NVIDIA GeForce RTX 3050 (8GB)', vendor: 'NVIDIA', vram: 8, score: 66, tdp: 130, price: 229, rtTier: 1 },
         { id: 'rtx-3060-12', name: 'NVIDIA GeForce RTX 3060 (12GB)', vendor: 'NVIDIA', vram: 12, score: 96, tdp: 170, price: 399, rtTier: 1 },
         { id: 'rtx-3060ti', name: 'NVIDIA GeForce RTX 3060 Ti (8GB)', vendor: 'NVIDIA', vram: 8, score: 126, tdp: 200, price: 499, rtTier: 1 },
         { id: 'rtx-3070', name: 'NVIDIA GeForce RTX 3070 (8GB)', vendor: 'NVIDIA', vram: 8, score: 140, tdp: 220, price: 579, rtTier: 1 },
+        { id: 'rtx-3080', name: 'NVIDIA GeForce RTX 3080 (10GB)', vendor: 'NVIDIA', vram: 10, score: 198, tdp: 320, price: 699, rtTier: 1 },
         { id: 'rtx-4060', name: 'NVIDIA GeForce RTX 4060 (8GB)', vendor: 'NVIDIA', vram: 8, score: 112, tdp: 115, price: 460, rtTier: 2 },
         { id: 'rtx-4060ti-8', name: 'NVIDIA GeForce RTX 4060 Ti (8GB)', vendor: 'NVIDIA', vram: 8, score: 142, tdp: 160, price: 549, rtTier: 2 },
         { id: 'rtx-4070', name: 'NVIDIA GeForce RTX 4070 (12GB)', vendor: 'NVIDIA', vram: 12, score: 184, tdp: 200, price: 799, rtTier: 2 },
         { id: 'rtx-4070s', name: 'NVIDIA GeForce RTX 4070 SUPER (12GB)', vendor: 'NVIDIA', vram: 12, score: 214, tdp: 220, price: 899, rtTier: 2 },
+        { id: 'rtx-4070ti-s', name: 'NVIDIA GeForce RTX 4070 Ti SUPER (16GB)', vendor: 'NVIDIA', vram: 16, score: 238, tdp: 285, price: 1049, rtTier: 2 },
         { id: 'rtx-4080s', name: 'NVIDIA GeForce RTX 4080 SUPER (16GB)', vendor: 'NVIDIA', vram: 16, score: 278, tdp: 320, price: 1750, rtTier: 2 },
         { id: 'rtx-4090', name: 'NVIDIA GeForce RTX 4090 (24GB)', vendor: 'NVIDIA', vram: 24, score: 345, tdp: 450, price: 3499, rtTier: 2 },
         { id: 'rtx-5060', name: 'NVIDIA GeForce RTX 5060 (8GB)', vendor: 'NVIDIA', vram: 8, score: 138, tdp: 145, price: 525, rtTier: 2 },
@@ -4274,6 +4295,146 @@
         try {
           localStorage.setItem('str1kers_saved_pcs', JSON.stringify(state.savedPcs));
         } catch (_) {}
+        if (!cloudUser || !firestore || !cloudSavedPcsReady || state.loadingCloudSavedPcs) return;
+        const changed = state.savedPcs.filter(pc => !state.syncedSavedPcJson || state.syncedSavedPcJson[pc.id] !== JSON.stringify(pc));
+        const removed = state.syncedSavedPcIds ? [...state.syncedSavedPcIds].filter(id => !state.savedPcs.some(pc => pc.id === id)) : [];
+        savedPcsWriteQueue = savedPcsWriteQueue.then(async () => {
+          const { doc, setDoc, deleteDoc } = firebaseModules.firestore;
+          const activeUser = cloudUser;
+          if (!activeUser || !cloudSavedPcsReady) return;
+          const activeUid = activeUser.uid;
+          if (changed.length === 0 && removed.length === 0) return;
+          const collectionPath = `users/${activeUid}/builds`;
+          await Promise.all(changed.map(pc => setDoc(doc(firestore, collectionPath, pc.id), validateSavedPc(pc))));
+          await Promise.all(removed.map(id => deleteDoc(doc(firestore, collectionPath, id))));
+          if (cloudUser !== activeUser) return;
+          if (!state.syncedSavedPcIds) state.syncedSavedPcIds = new Set();
+          if (!state.syncedSavedPcJson) state.syncedSavedPcJson = {};
+          changed.forEach(pc => { state.syncedSavedPcIds.add(pc.id); state.syncedSavedPcJson[pc.id] = JSON.stringify(pc); });
+          removed.forEach(id => { state.syncedSavedPcIds.delete(id); delete state.syncedSavedPcJson[id]; });
+        }).catch(error => {
+          console.error('Saved build cloud sync failed:', error);
+          showSavedPcError('Cloud sync failed. Your changes remain saved in this browser.');
+        });
+      }
+
+      function showSavedPcError(message) {
+        const err = document.getElementById('savePcError');
+        if (!err) return;
+        err.textContent = message;
+        err.classList.remove('hidden');
+      }
+
+      function validateSavedPc(pc) {
+        const resolutions = ['1080p', '1440p', '4k'];
+        const qualities = ['low', 'medium', 'high', 'ultra'];
+        if (!pc || typeof pc.id !== 'string' || !/^pc-[a-zA-Z0-9-]{1,80}$/.test(pc.id)) throw new Error('Invalid saved build ID.');
+        if (typeof pc.name !== 'string' || !pc.name.trim() || pc.name.length > 50) throw new Error('Invalid saved build name.');
+        if (typeof pc.cpuId !== 'string' || pc.cpuId.length > 100 || typeof pc.gpuId !== 'string' || pc.gpuId.length > 100) throw new Error('Invalid saved build parts.');
+        if (!Number.isInteger(Number(pc.ram)) || Number(pc.ram) < 1 || Number(pc.ram) > 1024) throw new Error('Invalid saved build memory.');
+        if (!resolutions.includes(pc.resolution) || !qualities.includes(pc.quality)) throw new Error('Invalid saved build settings.');
+        if (!['off', 'fsr', 'dlss', 'xess', 'native', 'quality', 'balanced', 'performance', 'ultra-quality', 'ultra-performance'].includes(pc.upscaling)) throw new Error('Invalid saved build upscaling.');
+        if (!Number.isSafeInteger(Number(pc.savedAt)) || Number(pc.savedAt) < 0) throw new Error('Invalid saved build timestamp.');
+        if (pc.customCpu && (pc.customCpu.id !== pc.cpuId || typeof pc.customCpu.name !== 'string' || pc.customCpu.name.length > 100)) throw new Error('Invalid saved custom CPU.');
+        if (pc.customGpu && (pc.customGpu.id !== pc.gpuId || typeof pc.customGpu.name !== 'string' || pc.customGpu.name.length > 100)) throw new Error('Invalid saved custom GPU.');
+        return pc;
+      }
+
+      function updateSavedPcAuthUi() {
+        const signedIn = Boolean(cloudUser);
+        const status = document.getElementById('savedPcsAuthStatus');
+        const signIn = document.getElementById('googleSignInBtn');
+        const signOut = document.getElementById('googleSignOutBtn');
+        const title = document.getElementById('savedPcsListTitle');
+        if (status) status.textContent = firebaseReady ? (signedIn ? `Signed in as ${cloudUser.email || cloudUser.displayName || 'Google account'}` : 'Signed out · saves stay in this browser') : 'Firebase not configured · local-only saves';
+        if (signIn) signIn.classList.toggle('hidden', signedIn || !firebaseReady);
+        if (signOut) signOut.classList.toggle('hidden', !signedIn);
+        if (title) title.textContent = signedIn ? 'Your Cloud-Synced Saved Rigs' : 'Your Saved Rigs (Stored in Browser)';
+      }
+
+      async function startCloudSavedPcsSync(user, importLocal) {
+        if (savedPcsUnsubscribe) savedPcsUnsubscribe();
+        cloudSavedPcsReady = false;
+        cloudUser = user;
+        state.loadingCloudSavedPcs = true;
+        const { collection, doc, getDocs, onSnapshot, setDoc } = firebaseModules.firestore;
+        const buildsRef = collection(firestore, `users/${user.uid}/builds`);
+        const existing = await getDocs(buildsRef);
+        if (cloudUser !== user) return;
+        const cloudBuilds = existing.docs.map(snapshot => validateSavedPc({ ...snapshot.data(), id: snapshot.id }));
+        const cloudIds = new Set(cloudBuilds.map(pc => pc.id));
+        const localBuilds = (() => { try { return JSON.parse(localStorage.getItem('str1kers_saved_pcs') || '[]'); } catch (_) { return []; } })();
+        const importBuilds = importLocal && Array.isArray(localBuilds) ? localBuilds.filter(pc => !cloudIds.has(pc.id)).map(pc => {
+          const id = `pc-${String(pc.id).replace(/^pc-/, '')}`;
+          return validateSavedPc({ ...pc, id, savedAt: Number(pc.savedAt) || Date.now() });
+        }) : [];
+        if (importBuilds.length) {
+          await Promise.all(importBuilds.map(pc => setDoc(doc(firestore, `users/${user.uid}/builds`, pc.id), pc)));
+          if (cloudUser !== user) return;
+          cloudBuilds.push(...importBuilds);
+        }
+        if (cloudUser !== user) return;
+        if (cloudUser !== user) return;
+        state.savedPcs = cloudBuilds;
+        state.syncedSavedPcIds = new Set(cloudBuilds.map(pc => pc.id));
+        state.syncedSavedPcJson = Object.fromEntries(cloudBuilds.map(pc => [pc.id, JSON.stringify(pc)]));
+        try { localStorage.setItem('str1kers_saved_pcs', JSON.stringify(cloudBuilds)); } catch (_) {}
+        cloudSavedPcsReady = true;
+        state.loadingCloudSavedPcs = false;
+        savedPcsUnsubscribe = onSnapshot(buildsRef, snapshot => {
+          if (cloudUser !== user) return;
+          const builds = snapshot.docs.map(item => validateSavedPc({ ...item.data(), id: item.id }));
+          state.savedPcs = builds;
+          state.syncedSavedPcIds = new Set(builds.map(pc => pc.id));
+          state.syncedSavedPcJson = Object.fromEntries(builds.map(pc => [pc.id, JSON.stringify(pc)]));
+          try { localStorage.setItem('str1kers_saved_pcs', JSON.stringify(builds)); } catch (_) {}
+          cloudSavedPcsReady = true;
+          updateSavedPcAuthUi();
+          renderSavedPcsModal();
+        }, error => {
+          console.error('Saved build listener failed:', error);
+          showSavedPcError('Could not load cloud builds. Check your Firebase setup and Firestore rules.');
+        });
+        updateSavedPcAuthUi();
+        renderSavedPcsModal();
+      }
+
+      async function initializeFirebaseSavedPcs() {
+        if (!firebaseReady) { updateSavedPcAuthUi(); return; }
+        try {
+          const [app, auth, firestoreModule] = await Promise.all([
+            import('https://www.gstatic.com/firebasejs/11.10.0/firebase-app.js'),
+            import('https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js'),
+            import('https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js')
+          ]);
+          firebaseModules.auth = auth;
+          firebaseModules.firestore = firestoreModule;
+          const firebaseApp = app.initializeApp(FIREBASE_CONFIG);
+          firebaseAuth = auth.getAuth(firebaseApp);
+          firestore = firestoreModule.getFirestore(firebaseApp);
+          let firstAuthState = true;
+          auth.onAuthStateChanged(firebaseAuth, user => {
+            cloudUser = user;
+            updateSavedPcAuthUi();
+            if (user) {
+              const importLocal = firstAuthState && Array.isArray(state.savedPcs) && state.savedPcs.length > 0 && window.confirm(`Import ${state.savedPcs.length} saved build(s) from this browser to your Google account? Existing cloud builds with the same ID will be kept.`);
+              startCloudSavedPcsSync(user, Boolean(importLocal)).catch(error => {
+                console.error('Cloud saved builds failed to load:', error);
+                state.loadingCloudSavedPcs = false;
+                showSavedPcError('Could not load cloud builds. Check your Firebase setup and Firestore rules.');
+              });
+            } else {
+              cloudSavedPcsReady = false;
+              state.syncedSavedPcIds = null;
+              state.syncedSavedPcJson = null;
+              if (savedPcsUnsubscribe) { savedPcsUnsubscribe(); savedPcsUnsubscribe = null; }
+            }
+            firstAuthState = false;
+          });
+        } catch (error) {
+          console.error('Firebase initialization failed:', error);
+          showSavedPcError('Firebase could not initialize. Local saves still work.');
+        }
       }
 
       function getRigSnapshot(source) {
@@ -4391,6 +4552,7 @@
         const listEl = document.getElementById('savedPcsList');
         if (!listEl) return;
 
+        updateSavedPcAuthUi();
         if (state.savedPcs.length === 0) {
           listEl.innerHTML = `<div class="mono text-muted" style="text-align:center;padding:22px 12px;border:1px dashed var(--border-strong);border-radius:var(--radius-sm);font-size:12px;">No saved PCs yet. Give your rig a name above and click Save PC.</div>`;
           return;
@@ -4683,6 +4845,34 @@
         document.getElementById('closeSavedPcsBtn').addEventListener('click', closeSaved);
         savedModal.addEventListener('click', e => { if (e.target === savedModal) closeSaved(); });
 
+        document.getElementById('googleSignInBtn').addEventListener('click', async () => {
+          if (!firebaseAuth) return;
+          try {
+            const { GoogleAuthProvider, signInWithPopup } = firebaseModules.auth;
+            await signInWithPopup(firebaseAuth, new GoogleAuthProvider());
+          } catch (error) {
+            console.error('Google sign-in failed:', error);
+            showSavedPcError('Google sign-in failed. Please try again.');
+          }
+        });
+        document.getElementById('googleSignOutBtn').addEventListener('click', async () => {
+          if (!firebaseAuth) return;
+          try {
+            await firebaseModules.auth.signOut(firebaseAuth);
+            cloudUser = null;
+            cloudSavedPcsReady = false;
+            state.syncedSavedPcIds = null;
+            state.syncedSavedPcJson = null;
+            if (savedPcsUnsubscribe) { savedPcsUnsubscribe(); savedPcsUnsubscribe = null; }
+            state.savedPcs = (() => { try { return JSON.parse(localStorage.getItem('str1kers_saved_pcs') || '[]'); } catch (_) { return []; } })();
+            updateSavedPcAuthUi();
+            renderSavedPcsModal();
+          } catch (error) {
+            console.error('Google sign-out failed:', error);
+            showSavedPcError('Could not sign out. Please try again.');
+          }
+        });
+
         document.querySelectorAll('[data-savesrc]').forEach(btn => {
           btn.addEventListener('click', () => {
             state.saveSource = btn.dataset.savesrc;
@@ -4934,6 +5124,7 @@
           renderAllPickers();
           bindEvents();
           renderAll();
+          initializeFirebaseSavedPcs();
           if (state.googleSheetUrl) {
             syncGoogleSheetPrices(state.googleSheetUrl, true);
           }
