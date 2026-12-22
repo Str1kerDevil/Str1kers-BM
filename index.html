@@ -3505,7 +3505,6 @@
         worthPriceManual: false,
         worthPrice: 525,
         worthHz: 144,
-        worthPsu: 0,
         worthEval: 'library',
         worthGameId: 'fortnite',
         worthRes: '1080p',
@@ -3517,7 +3516,6 @@
         builderSocket: 'Any',
         builderGpuBrand: 'Any',
         builderRes: '1440p',
-        builderFocus: 'balanced',
         lastBuiltRig: null,
         saveSource: 'current',
         renamingPcId: null,
@@ -3958,6 +3956,31 @@
           document.getElementById('upTechBadge').textContent = getUpscaleTech(gpu2);
           document.getElementById('avgUpliftPill').textContent = `Delta: ${pct >= 0 ? '+' : ''}${pct}%`;
 
+          // Bottom hero comparison panel
+          const curTier = getPlayTier(cur.avg);
+          const upTier = getPlayTier(up.avg);
+          document.getElementById('cmpCurSpec').textContent = `${shortHw(cpu1.name)} / ${shortHw(gpu1.name)}`;
+          document.getElementById('cmpCurMode').textContent = `${state.resolution.toUpperCase()} · ${state.quality.toUpperCase()} · ${state.upscaling === 'off' ? 'Native' : state.upscaling} · ${apiLabel}`;
+          document.getElementById('cmpCurFps').textContent = String(cur.avg);
+          document.getElementById('cmpCurLow').textContent = `${cur.low} FPS`;
+          document.getElementById('cmpCurMs').textContent = `${cur.ms} ms`;
+          document.getElementById('cmpCurBn').textContent = cur.balance;
+          document.getElementById('cmpCurPlay').textContent = curTier.label;
+          document.getElementById('cmpCurPlay').className = `play-badge ${curTier.cls}`;
+          document.getElementById('cmpGainFps').textContent = `${diff >= 0 ? '+' : ''}${diff} FPS`;
+          document.getElementById('cmpGainPct').textContent = `${pct >= 0 ? '+' : ''}${pct}%`;
+          document.getElementById('cmpUpTag').textContent = con ? con.name : 'Upgraded';
+          document.getElementById('cmpUpSpec').textContent = `${shortHw(cpu2.name)} / ${shortHw(gpu2.name)}`;
+          document.getElementById('cmpUpMode').textContent = con
+            ? `${state.consoleMode === 'performance' ? `Perf Mode (${upRes.toUpperCase()})` : `Quality Mode (${upRes.toUpperCase()})`} · ${upScale}`
+            : `${upRes.toUpperCase()} · ${upQual.toUpperCase()} · ${upScale === 'off' ? 'Native' : upScale} · ${apiLabel}`;
+          document.getElementById('cmpUpFps').textContent = String(up.avg);
+          document.getElementById('cmpUpLow').textContent = `${up.low} FPS`;
+          document.getElementById('cmpUpMs').textContent = `${up.ms} ms`;
+          document.getElementById('cmpUpBn').textContent = con ? 'Console APU' : up.balance;
+          document.getElementById('cmpUpPlay').textContent = upTier.label;
+          document.getElementById('cmpUpPlay').className = `play-badge ${upTier.cls}`;
+
           if (con) {
             document.getElementById('upConsoleName').textContent = con.name;
             document.getElementById('upConsoleSummary').textContent = con.spec;
@@ -4070,7 +4093,7 @@
           const item = (isGpuMode ? GPUS : CPUS).find(x => x.id === id);
           if (!item) return null;
           const res = isGpuMode ? estimate(cpu1, item, state.ram1, game, state.resolution, state.quality, state.upscaling) : estimate(item, gpu1, state.ram1, game, state.resolution, state.quality, state.upscaling);
-          return { item, fps: res.avg, isCur: item.id === (isGpuMode ? cpu1.id : gpu1.id) || (isGpuMode ? item.id === gpu1.id : item.id === cpu1.id) };
+          return { item, fps: res.avg, isCur: item.id === (isGpuMode ? gpu1.id : cpu1.id) };
         }).filter(Boolean).sort((a, b) => (b.fps - a.fps) || (b.item.score - a.item.score));
         const maxFps = Math.max(1, rows[0] ? rows[0].fps : 100);
         document.getElementById('benchChartList').innerHTML = rows.map(r => `
@@ -4182,8 +4205,12 @@
         }).join('');
       }
 
-      function syncGoogleSheetPrices() {}
-      function downloadPriceSheetTemplate() {}
+      function syncGoogleSheetPrices() {
+        console.warn('syncGoogleSheetPrices is not implemented — Google Sheet price sync is a stub.');
+      }
+      function downloadPriceSheetTemplate() {
+        console.warn('downloadPriceSheetTemplate is not implemented — price sheet template download is a stub.');
+      }
 
       /* =====================================================================
          5C-2. COMPARED PARTS VIEW (Dedicated Console-to-PC Equivalent Parts)
@@ -4326,14 +4353,14 @@
       }
 
       function validateSavedPc(pc) {
-        const resolutions = ['1080p', '1440p', '4k'];
+        const resolutions = ['720p', '1080p', '1440p', '4k'];
         const qualities = ['low', 'medium', 'high', 'ultra'];
         if (!pc || typeof pc.id !== 'string' || !/^pc-[a-zA-Z0-9-]{1,80}$/.test(pc.id)) throw new Error('Invalid saved build ID.');
         if (typeof pc.name !== 'string' || !pc.name.trim() || pc.name.length > 50) throw new Error('Invalid saved build name.');
         if (typeof pc.cpuId !== 'string' || pc.cpuId.length > 100 || typeof pc.gpuId !== 'string' || pc.gpuId.length > 100) throw new Error('Invalid saved build parts.');
         if (!Number.isInteger(Number(pc.ram)) || Number(pc.ram) < 1 || Number(pc.ram) > 1024) throw new Error('Invalid saved build memory.');
         if (!resolutions.includes(pc.resolution) || !qualities.includes(pc.quality)) throw new Error('Invalid saved build settings.');
-        if (!['off', 'fsr', 'dlss', 'xess', 'native', 'quality', 'balanced', 'performance', 'ultra-quality', 'ultra-performance'].includes(pc.upscaling)) throw new Error('Invalid saved build upscaling.');
+        if (!['off', 'quality', 'balanced', 'performance'].includes(pc.upscaling)) throw new Error('Invalid saved build upscaling.');
         if (!Number.isSafeInteger(Number(pc.savedAt)) || Number(pc.savedAt) < 0) throw new Error('Invalid saved build timestamp.');
         if (pc.customCpu && (pc.customCpu.id !== pc.cpuId || typeof pc.customCpu.name !== 'string' || pc.customCpu.name.length > 100)) throw new Error('Invalid saved custom CPU.');
         if (pc.customGpu && (pc.customGpu.id !== pc.gpuId || typeof pc.customGpu.name !== 'string' || pc.customGpu.name.length > 100)) throw new Error('Invalid saved custom GPU.');
@@ -4373,7 +4400,6 @@
           if (cloudUser !== user) return;
           cloudBuilds.push(...importBuilds);
         }
-        if (cloudUser !== user) return;
         if (cloudUser !== user) return;
         state.savedPcs = cloudBuilds;
         state.syncedSavedPcIds = new Set(cloudBuilds.map(pc => pc.id));
