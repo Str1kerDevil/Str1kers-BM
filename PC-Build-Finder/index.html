@@ -1,0 +1,798 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Str1kers Benchmarking — PC Build Finder</title>
+  <meta name="description" content="Estimate PC & laptop gaming FPS across 36+ titles, compare CPU/GPU upgrades, check power draw, and find the best PC build for your budget." />
+  <meta property="og:title" content="Str1kers Benchmarking — PC FPS Estimator & Upgrade Advisor" />
+  <meta property="og:description" content="Check estimated FPS, Minecraft shader performance, bottleneck analysis, and custom PC builds with live market pricing." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=DM+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../css/style.css" />
+</head>
+<body data-initial-view="builder">
+  <header>
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline>
+          </svg>
+        </div>
+        <div class="brand-title">
+          <span>Str1kers <span class="accent">Benchmarking</span></span>
+          <span id="dbCountBadge" class="db-badge">161 CPUs / 106 GPUs / 31 Games</span>
+        </div>
+      </div>
+
+      <div class="header-controls">
+        <div class="nav-tabs" role="tablist" aria-label="Dashboard View">
+          <button type="button" id="viewFocusedBtn" class="seg-btn">Focused Game</button>
+          <button type="button" id="viewLibraryBtn" class="seg-btn">All Games</button>
+          <button type="button" id="viewComparedBtn" class="seg-btn">Compared Parts</button>
+          <button type="button" id="viewWorthBtn" class="seg-btn">Worth Upgrading?</button>
+          <button type="button" id="viewBuilderBtn" class="seg-btn active">PC Build Finder</button>
+        </div>
+        <button type="button" id="openSavedPcsBtn" class="btn">
+          <span>Saved PCs</span>
+          <span id="savedPcsCount" class="tech-badge" style="margin-left: 0;">0</span>
+        </button>
+        <span id="savedPcsAuthStatus" class="mono text-muted" style="font-size: 10px;">Local-only saves</span>
+        <button type="button" id="googleSignInBtn" class="btn btn-primary" style="padding: 5px 9px;">Sign in with Google</button>
+        <button type="button" id="googleSignOutBtn" class="btn hidden" style="padding: 5px 9px;">Sign out</button>
+        <button type="button" id="shareRigBtn" class="btn">Share Link</button>
+        <button type="button" id="openSettingsBtn" class="btn" title="Settings">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82-.33l-.06-.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82.33l.06.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+        </button>
+        <button type="button" id="headerCompareBtn" class="btn btn-compare">
+          <span class="dot" aria-hidden="true"></span>
+          <span>Compare Upgrade</span>
+        </button>
+      </div>
+    </div>
+  </header>
+  <main class="container">
+    <div id="errorBanner" role="alert"></div>
+    <section id="gameBarCard" class="command-strip hidden">
+      <div class="command-top">
+        <div id="picker-game" class="picker-wrap" style="flex: 1;"></div>
+        <button type="button" id="openCustomGameBtn" class="btn" style="height: 42px; flex-shrink: 0;">
+          + Custom Game
+        </button>
+      </div>
+
+      <!-- HowManyFPS-style Popular Games Quick Switcher -->
+      <div id="quickGamesBar" class="quick-games-bar" aria-label="Popular Games"></div>
+
+      <!-- Conditional Minecraft Shader Pack Selector (Visible only when Minecraft is selected) -->
+      <div id="mcShaderBar" class="quick-games-bar hidden" aria-label="Minecraft Shader Pack"></div>
+
+      <div class="command-bottom">
+        <div class="cmd-cell">
+          <span class="field-label">Resolution</span>
+          <div class="grid-4" id="resGroup">
+            <button type="button" class="opt-btn" data-res="720p">720p</button>
+            <button type="button" class="opt-btn active" data-res="1080p">1080p</button>
+            <button type="button" class="opt-btn" data-res="1440p">1440p</button>
+            <button type="button" class="opt-btn" data-res="4k">4K</button>
+          </div>
+        </div>
+        <div class="cmd-cell">
+          <span class="field-label">Quality Preset</span>
+          <div class="grid-4" id="qualGroup">
+            <button type="button" class="opt-btn" data-qual="low">Low</button>
+            <button type="button" class="opt-btn" data-qual="medium">Med</button>
+            <button type="button" class="opt-btn active" data-qual="high">High</button>
+            <button type="button" class="opt-btn" data-qual="ultra">Ultra</button>
+          </div>
+        </div>
+        <div class="cmd-cell cmd-toggles">
+          <div>
+            <span class="field-label">Ray Tracing</span>
+            <div class="grid-2" id="rtGroup">
+              <button type="button" class="opt-btn active" data-rt="off">Off</button>
+              <button type="button" class="opt-btn" data-rt="on">On</button>
+            </div>
+          </div>
+          <div>
+            <span class="field-label">Frame Gen</span>
+            <div class="grid-2" id="fgGroup">
+              <button type="button" class="opt-btn active" data-fg="off">Off</button>
+              <button type="button" class="opt-btn" data-fg="on">On</button>
+            </div>
+          </div>
+          <div>
+            <span class="field-label">Render API / Mode</span>
+            <div class="grid-4" id="apiGroup" style="min-width: 170px;">
+              <button type="button" class="opt-btn active" data-api="dx12">DX12</button>
+              <button type="button" class="opt-btn" data-api="dx11">DX11</button>
+              <button type="button" class="opt-btn" data-api="perf">Perf</button>
+              <button type="button" class="opt-btn" data-api="vulkan">VK</button>
+            </div>
+          </div>
+        </div>
+        <div class="cmd-cell cmd-cell-actions">
+          <button type="button" id="panelCompareBtn" class="btn btn-compare" style="height: 36px;">
+            <span class="dot" aria-hidden="true"></span>
+            <span>Compare</span>
+          </button>
+          <button type="button" id="openCustomHwBtn" class="btn" style="height: 36px;">
+            + Custom Part
+          </button>
+        </div>
+      </div>
+    </section>
+    <section id="rigsWorkspace" class="rigs-workspace hidden">
+      <!-- Current Rig Rack -->
+      <div id="currentRigCard" class="rack-panel">
+        <div class="rack-head">
+          <div class="flex-row">
+            <span class="pill-tag">Current Rig</span>
+            <span id="curRigSpecShort" class="mono text-muted" style="font-size: 11px;">Ryzen 5 2600X / RX 5500 XT</span>
+          </div>
+          <div class="flex-row">
+            <button type="button" id="saveCurRigBtn" class="btn" style="padding: 4px 9px; font-size: 11px;">Save PC</button>
+            <span id="curLivePlayBadge" class="play-badge play-smooth">Smooth</span>
+          </div>
+        </div>
+
+        <div class="rack-body">
+          <div class="live-meter">
+            <div>
+              <div class="stat-label" id="curLiveGameName">Fortnite</div>
+              <div id="curLiveMode" class="mono text-muted" style="font-size: 10px; margin-top: 2px;">1080P · High · Native · DX12</div>
+              <div class="flex-row" style="align-items: baseline; margin-top: 10px;">
+                <span id="curLiveFps" class="live-fps-num">112</span>
+                <span class="mono text-muted" style="font-size: 12px; font-weight: 700;">FPS</span>
+              </div>
+            </div>
+            <div class="live-stats-row">
+              <div>
+                <div class="stat-label">1% Low</div>
+                <div id="curLiveLow" class="mono" style="font-size: 13px; font-weight: 700; margin-top: 2px;">78 FPS</div>
+              </div>
+              <div>
+                <div class="stat-label">Frame Time</div>
+                <div id="curLiveMs" class="mono" style="font-size: 13px; font-weight: 700; margin-top: 2px;">8.9 ms</div>
+              </div>
+              <div>
+                <div class="stat-label">Balance</div>
+                <div id="curLiveBn" class="mono text-emerald" style="font-size: 12px; font-weight: 700; margin-top: 2px;">Balanced</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rack-controls">
+            <div class="rig-controls-grid">
+              <div id="picker-cpu1" class="picker-wrap"></div>
+              <div id="picker-gpu1" class="picker-wrap"></div>
+            </div>
+            <div class="rig-controls-grid">
+              <div>
+                <label for="ram1Select" class="field-label">System RAM</label>
+                <select id="ram1Select" class="select-input">
+                  <option value="8">8 GB</option>
+                  <option value="12">12 GB</option>
+                  <option value="16" selected>16 GB</option>
+                  <option value="24">24 GB</option>
+                  <option value="32">32 GB</option>
+                  <option value="48">48 GB</option>
+                  <option value="64">64 GB</option>
+                  <option value="96">96 GB</option>
+                  <option value="128">128 GB</option>
+                </select>
+              </div>
+              <div>
+                <span class="field-label">Upscaling <span id="curTechBadge" class="tech-badge">FSR</span></span>
+                <div class="grid-4">
+                  <button type="button" class="opt-btn active" data-up="off">Off</button>
+                  <button type="button" class="opt-btn" data-up="quality">Qual</button>
+                  <button type="button" class="opt-btn" data-up="balanced">Bal</button>
+                  <button type="button" class="opt-btn" data-up="performance">Perf</button>
+                </div>
+              </div>
+            </div>
+            <div class="amz-strip">
+              <span class="stat-label" style="margin-right: 4px;">Current Parts:</span>
+              <a id="curAmzCpuLink" class="amz-link" href="#" target="_blank" rel="noopener noreferrer sponsored">CPU on Amazon &nearr;</a>
+              <a id="curAmzGpuLink" class="amz-link" href="#" target="_blank" rel="noopener noreferrer sponsored">GPU on Amazon &nearr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Upgraded Rig / Console Compare Rack -->
+      <div id="upgradePanel" class="rack-panel rack-panel-upgrade hidden">
+        <div class="rack-head">
+          <div class="flex-row">
+            <span id="upPanelTag" class="pill-tag pill-accent">Upgraded Rig</span>
+            <span id="avgUpliftPill" class="mono text-emerald" style="font-size: 11px; font-weight: 700;">Avg Uplift: +0%</span>
+          </div>
+          <div class="flex-row">
+            <select id="consolePresetSelect" class="select-input" style="height: 28px; width: auto; min-width: 132px; font-size: 11px; padding: 0 6px;">
+              <option value="">vs. Console...</option>
+            </select>
+            <button type="button" id="exitConsoleBtn" class="btn hidden" style="padding: 4px 8px; font-size: 11px;">Back to PC</button>
+            <button type="button" id="copyCurrentRigBtn" class="btn" style="padding: 4px 8px; font-size: 11px;">Copy Current</button>
+            <button type="button" id="saveUpRigBtn" class="btn" style="padding: 4px 8px; font-size: 11px;">Save PC</button>
+            <span id="upLivePlayBadge" class="play-badge play-silky">Silky 144+</span>
+          </div>
+        </div>
+
+        <div class="rack-body">
+          <div class="live-meter">
+            <div>
+              <div class="space-between">
+                <div class="stat-label" id="upLiveGameName">Fortnite</div>
+                <span id="upLiveGainFps" class="gain-badge" style="font-size: 11px; padding: 2px 6px;">+0 FPS</span>
+              </div>
+              <div id="upLiveMode" class="mono text-muted" style="font-size: 10px; margin-top: 2px;">1080P · High · Native · DX12</div>
+              <div class="flex-row" style="align-items: baseline; margin-top: 10px;">
+                <span id="upLiveFps" class="live-fps-num accent">197</span>
+                <span class="mono text-emerald" style="font-size: 12px; font-weight: 700;">FPS</span>
+              </div>
+              <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 4px;">
+                <div class="space-between mono text-muted" style="font-size: 10px;">
+                  <span>vs Current (<span id="upLiveCurFps">112 FPS</span>)</span>
+                  <span id="upLiveGainPct" class="text-emerald">+0% vs Current</span>
+                </div>
+                <div class="bar-track sm"><div id="upLiveBarCur" class="bar-fill-cyan" style="width: 45%;"></div></div>
+                <div class="bar-track"><div id="upLiveBarUp" class="bar-fill-emerald" style="width: 90%;"></div></div>
+              </div>
+            </div>
+            <div class="live-stats-row">
+              <div>
+                <div class="stat-label">1% Low</div>
+                <div id="upLiveLow" class="mono" style="font-size: 13px; font-weight: 700; margin-top: 2px;">140 FPS</div>
+              </div>
+              <div>
+                <div class="stat-label">Frame Time</div>
+                <div id="upLiveMs" class="mono" style="font-size: 13px; font-weight: 700; margin-top: 2px;">5.1 ms</div>
+              </div>
+              <div>
+                <div class="stat-label">Balance</div>
+                <div id="upLiveBn" class="mono text-emerald" style="font-size: 12px; font-weight: 700; margin-top: 2px;">Balanced</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="rack-controls">
+            <div id="upPcSelectors" style="display: flex; flex-direction: column; gap: 14px;">
+              <div class="rig-controls-grid">
+                <div id="picker-cpu2" class="picker-wrap"></div>
+                <div id="picker-gpu2" class="picker-wrap"></div>
+              </div>
+              <div class="rig-controls-grid">
+                <div>
+                  <label for="ram2Select" class="field-label accent">Target RAM</label>
+                  <select id="ram2Select" class="select-input" style="border-color: var(--accent-border);">
+                    <option value="8">8 GB</option>
+                    <option value="12">12 GB</option>
+                    <option value="16">16 GB</option>
+                    <option value="24">24 GB</option>
+                    <option value="32" selected>32 GB</option>
+                    <option value="48">48 GB</option>
+                    <option value="64">64 GB</option>
+                    <option value="96">96 GB</option>
+                    <option value="128">128 GB</option>
+                  </select>
+                </div>
+                <div>
+                  <span class="field-label accent">Upscaling <span id="upTechBadge" class="tech-badge accent">DLSS</span></span>
+                  <div class="grid-4" style="border-color: var(--accent-border);">
+                    <button type="button" class="opt-btn active-emerald" data-up2="off">Off</button>
+                    <button type="button" class="opt-btn" data-up2="quality">Qual</button>
+                    <button type="button" class="opt-btn" data-up2="balanced">Bal</button>
+                    <button type="button" class="opt-btn" data-up2="performance">Perf</button>
+                  </div>
+                </div>
+              </div>
+              <div class="amz-strip">
+                <span class="stat-label" style="margin-right: 4px;">Target Parts:</span>
+                <a id="upAmzCpuLink" class="amz-link" href="#" target="_blank" rel="noopener noreferrer sponsored">CPU on Amazon &nearr;</a>
+                <a id="upAmzGpuLink" class="amz-link" href="#" target="_blank" rel="noopener noreferrer sponsored">GPU on Amazon &nearr;</a>
+              </div>
+            </div>
+
+            <div id="upConsoleCard" class="hidden" style="display: flex; flex-direction: column; gap: 12px;">
+              <div>
+                <div id="upConsoleName" class="display-type" style="font-size: 20px; font-weight: 800; color: var(--accent);">PlayStation 5</div>
+                <div id="upConsoleSummary" class="mono text-muted" style="font-size: 11px; margin-top: 4px;">Custom AMD Zen 2 + RDNA 2 • 16GB Unified GDDR6</div>
+              </div>
+              <div id="upConsoleEquivRig" class="hidden" style="display: flex; flex-direction: column; gap: 10px; padding: 12px; background: var(--bg); border: 1px solid var(--accent-border); border-radius: var(--radius-sm);">
+                <div class="space-between">
+                  <span class="field-label accent" style="margin: 0;">Equivalent PC Rig Specs</span>
+                  <span id="upConEqPower" class="mono text-muted" style="font-size: 10px;">~365W Peak</span>
+                </div>
+                <div class="rig-controls-grid">
+                  <div>
+                    <div class="stat-label">Processor (CPU)</div>
+                    <div id="upConEqCpu" style="font-weight: 700; font-size: 12px; margin-top: 2px;">AMD Ryzen 5 3600</div>
+                  </div>
+                  <div>
+                    <div class="stat-label">Graphics Card (GPU)</div>
+                    <div id="upConEqGpu" style="font-weight: 700; font-size: 12px; margin-top: 2px;">AMD Radeon RX 6700 XT (12GB)</div>
+                  </div>
+                </div>
+                <div class="rig-controls-grid">
+                  <div>
+                    <div class="stat-label">System RAM</div>
+                    <div id="upConEqRam" style="font-weight: 700; font-size: 12px; margin-top: 2px;">16 GB</div>
+                  </div>
+                  <div>
+                    <div class="stat-label">Upscaling</div>
+                    <div id="upConEqUp" style="font-weight: 700; font-size: 12px; margin-top: 2px;">Balanced</div>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <span class="field-label accent">Console Mode</span>
+                <div class="grid-2" style="border-color: var(--accent-border); max-width: 240px;">
+                  <button type="button" class="opt-btn active-emerald" data-conmode="performance">Performance</button>
+                  <button type="button" class="opt-btn" data-conmode="quality">Quality</button>
+                </div>
+              </div>
+              <div class="space-between" style="border-top: 1px solid var(--border); padding-top: 10px; gap: 8px; flex-wrap: wrap;">
+                <span id="upConsoleModeNote" class="mono text-muted" style="font-size: 11px;">Lower dynamic res for higher FPS</span>
+                <div class="flex-row" style="gap: 6px;">
+                  <button type="button" id="viewConsoleEquivBtn" class="btn btn-accent-ghost" style="padding: 4px 9px; font-size: 11px;">View Equivalent PC Parts</button>
+                  <a id="upConsoleAmzLink" class="amz-link" href="#" target="_blank" rel="noopener noreferrer sponsored">Check Console on Amazon &nearr;</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+    <section id="builderView" class="builder-grid">
+      <!-- Left: Numbered Questionnaire Rail -->
+      <div class="builder-rail">
+        <div style="padding-bottom: 14px; border-bottom: 1px solid var(--border-strong);">
+          <span class="pill-tag pill-accent">Build Configurator</span>
+          <h2 style="font-size: 24px; font-weight: 800; margin-top: 8px;">PC Build Finder</h2>
+        </div>
+
+        <div class="builder-q-group">
+          <div class="builder-q-step">
+            <div class="space-between" style="margin-bottom: 8px;">
+              <label for="bBudgetSlider" class="field-label" style="margin: 0;">01 / Total Budget (USD)</label>
+              <span id="bBudgetVal" class="budget-val">$1,100</span>
+            </div>
+            <input type="range" id="bBudgetSlider" min="600" max="5500" step="50" value="1100" style="width: 100%; accent-color: var(--accent);" />
+            <div class="choice-grid-4" style="margin-top: 10px;">
+              <button type="button" class="choice-btn" data-bbudget="850">$850</button>
+              <button type="button" class="choice-btn active" data-bbudget="1400">$1,400</button>
+              <button type="button" class="choice-btn" data-bbudget="2400">$2,400</button>
+              <button type="button" class="choice-btn" data-bbudget="4000">$4,000</button>
+            </div>
+          </div>
+
+          <div class="builder-q-step">
+            <span class="field-label">02 / Processor Brand</span>
+            <div class="choice-grid-3" id="bCpuBrandGroup">
+              <button type="button" class="choice-btn active" data-bcpu="Any">Any</button>
+              <button type="button" class="choice-btn" data-bcpu="AMD">AMD Ryzen</button>
+              <button type="button" class="choice-btn" data-bcpu="Intel">Intel Core</button>
+            </div>
+          </div>
+
+          <div class="builder-q-step">
+            <span class="field-label">03 / CPU Socket / Platform</span>
+            <div id="bSocketGroup" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(76px, 1fr)); gap: 6px;">
+              <button type="button" class="choice-btn active" data-bsocket="Any">Any</button>
+              <button type="button" class="choice-btn" data-bsocket="AM4">AM4</button>
+              <button type="button" class="choice-btn" data-bsocket="AM5">AM5</button>
+              <button type="button" class="choice-btn" data-bsocket="LGA1700">LGA1700</button>
+              <button type="button" class="choice-btn" data-bsocket="LGA1851">LGA1851</button>
+            </div>
+          </div>
+
+          <div class="builder-q-step">
+            <span class="field-label">04 / Graphics Brand</span>
+            <div class="choice-grid-4" id="bGpuBrandGroup">
+              <button type="button" class="choice-btn active" data-bgpu="Any">Any</button>
+              <button type="button" class="choice-btn" data-bgpu="NVIDIA">NVIDIA</button>
+              <button type="button" class="choice-btn" data-bgpu="AMD">AMD</button>
+              <button type="button" class="choice-btn" data-bgpu="Intel">Intel Arc</button>
+            </div>
+          </div>
+
+          <div class="builder-q-step">
+            <span class="field-label">05 / Target Resolution</span>
+            <div class="choice-grid-3" id="bResGroup">
+              <button type="button" class="choice-btn" data-bres="1080p">1080p</button>
+              <button type="button" class="choice-btn active" data-bres="1440p">1440p</button>
+              <button type="button" class="choice-btn" data-bres="4k">4K</button>
+            </div>
+          </div>
+
+          <div class="builder-q-step">
+            <span class="field-label">06 / Workload Priority</span>
+            <div class="choice-grid-3" id="bFocusGroup">
+              <button type="button" class="choice-btn active" data-bfocus="balanced">Balanced</button>
+              <button type="button" class="choice-btn" data-bfocus="esports">Esports</button>
+              <button type="button" class="choice-btn" data-bfocus="aaa">AAA</button>
+            </div>
+          </div>
+
+          <div class="builder-q-step">
+            <label for="bGameSelect" class="field-label">07 / Benchmark Game</label>
+            <select id="bGameSelect" class="select-input"></select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Structured Bill of Materials & Performance Strip -->
+      <div class="builder-output">
+        <div class="editorial-header">
+          <div>
+            <div class="flex-row" style="margin-bottom: 6px;">
+              <span id="bTierBadge" class="pill-tag pill-accent">Mid-Range Sweet Spot</span>
+              <span id="bBalanceBadge" class="pill-tag">Balanced</span>
+            </div>
+            <h2 id="bBuildTitle" style="font-size: 26px; font-weight: 800;">Recommended PC Build</h2>
+            <p id="bReasonText" class="text-muted" style="font-size: 12px; margin-top: 6px;"></p>
+          </div>
+          <div style="text-align: right;">
+            <div class="stat-label">Est. Total</div>
+            <div id="bTotalCost" class="budget-val">$1,085</div>
+          </div>
+        </div>
+
+        <!-- Bill of Materials Table -->
+        <div class="data-table-wrap">
+          <table class="clean-table">
+            <thead>
+              <tr>
+                <th>Component</th>
+                <th>Recommended Part &amp; Spec</th>
+                <th style="text-align: right;">Power</th>
+                <th style="text-align: right;">Est. USD</th>
+              </tr>
+            </thead>
+            <tbody id="bPartsList"></tbody>
+          </table>
+        </div>
+
+        <!-- Live FPS Strip -->
+        <div>
+          <div class="space-between" style="margin-bottom: 8px;">
+            <span class="stat-label">Projected Output (<span id="bPreviewSettings">1440P · HIGH</span>)</span>
+            <span id="bMainGameFps" class="mono text-emerald" style="font-size: 12px; font-weight: 700;">Fortnite: 165 FPS</span>
+          </div>
+          <div id="bFpsStrip" class="builder-fps-strip"></div>
+        </div>
+
+        <div class="flex-row" style="justify-content: flex-end;">
+          <button type="button" id="bSaveBuildBtn" class="btn">Save Build</button>
+          <button type="button" id="bCopyAffBuildBtn" class="btn btn-accent-ghost">Copy Build + Affiliate Links</button>
+          <button type="button" id="bLoadCurrentBtn" class="btn">Load as Current Rig</button>
+          <button type="button" id="bLoadUpgradeBtn" class="btn btn-primary">Load as Upgraded Rig &amp; Compare</button>
+        </div>
+        <div class="mono text-muted" style="font-size: 10px; text-align: right;">
+          Prices are estimated US retail averages for planning; check Amazon for live availability. As an Amazon Associate I earn from qualifying purchases.
+        </div>
+      </div>
+    </section>
+    <footer>
+      <div class="flex-row" style="gap: 12px;">
+        <span>STR1KERS BENCHMARKING TELEMETRY</span>
+        <button type="button" id="openPrivacyBtn" style="background:none;border:none;color:var(--muted);font-family:inherit;font-size:inherit;text-decoration:underline;cursor:pointer;padding:0;">Privacy Policy &amp; Disclosure</button>
+        <label style="display:inline-flex;align-items:center;gap:6px;color:var(--muted);">
+          <span>Store:</span>
+          <select id="footerDomainSelect" style="background:var(--surface);border:1px solid var(--border-strong);border-radius:4px;color:var(--text);font-family:inherit;font-size:11px;padding:2px 6px;cursor:pointer;">
+            <option value="amazon.com">US (amazon.com)</option>
+            <option value="amazon.ca">CA (amazon.ca)</option>
+            <option value="amazon.co.uk">UK (amazon.co.uk)</option>
+            <option value="amazon.de">DE (amazon.de)</option>
+            <option value="amazon.com.au">AU (amazon.com.au)</option>
+          </select>
+        </label>
+      </div>
+      <span id="amzDisclosure">As an Amazon Associate I earn from qualifying purchases. FPS results are modeled estimates.</span>
+    </footer>
+  </main>
+
+  <div id="customHwModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="space-between" style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+        <h3 style="font-size: 18px; font-weight: 800;">Add Custom Part</h3>
+        <button type="button" id="closeHwModalBtn" class="btn" style="padding: 3px 9px;">&times;</button>
+      </div>
+      <div class="nav-tabs" style="width: 100%; margin-bottom: 14px;">
+        <button type="button" id="chwTypeCpu" class="seg-btn active" style="flex: 1;">CPU</button>
+        <button type="button" id="chwTypeGpu" class="seg-btn" style="flex: 1;">GPU</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label for="chwName" class="field-label">Model Name</label>
+          <input type="text" id="chwName" class="text-input" placeholder="e.g., Intel Xeon E5-2680 v4 or RTX 4070 Laptop" />
+        </div>
+        <div>
+          <label for="chwVendor" class="field-label">Vendor</label>
+          <select id="chwVendor" class="select-input">
+            <option value="AMD">AMD</option>
+            <option value="Intel">Intel</option>
+            <option value="NVIDIA">NVIDIA</option>
+            <option value="Custom" selected>Custom</option>
+          </select>
+        </div>
+        <div>
+          <div class="space-between" style="margin-bottom: 4px;">
+            <label for="chwScore" class="field-label" style="margin: 0;">Performance Index</label>
+            <span id="chwScoreVal" class="mono text-emerald" style="font-size: 12px; font-weight: 700;">100</span>
+          </div>
+          <input type="range" id="chwScore" min="15" max="240" value="100" style="width: 100%; accent-color: var(--accent);" />
+        </div>
+        <div id="chwVramWrap" class="hidden">
+          <label for="chwVram" class="field-label">VRAM (GB)</label>
+          <select id="chwVram" class="select-input">
+            <option value="2">2 GB</option>
+            <option value="4">4 GB</option>
+            <option value="6">6 GB</option>
+            <option value="8" selected>8 GB</option>
+            <option value="12">12 GB</option>
+            <option value="16">16 GB</option>
+            <option value="24">24 GB</option>
+            <option value="32">32 GB</option>
+          </select>
+        </div>
+        <div id="chwError" class="text-rose hidden" style="font-size: 12px; font-weight: 700;"></div>
+        <div class="flex-row" style="justify-content: flex-end; margin-top: 4px;">
+          <button type="button" id="cancelHwModalBtn" class="btn">Cancel</button>
+          <button type="button" id="saveHwModalBtn" class="btn btn-primary">Add &amp; Select</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Game Modal -->
+  <div id="customGameModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="space-between" style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+        <h3 style="font-size: 18px; font-weight: 800;">Add Custom Game</h3>
+        <button type="button" id="closeGameModalBtn" class="btn" style="padding: 3px 9px;">&times;</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <div>
+          <label for="cgName" class="field-label">Game Title</label>
+          <input type="text" id="cgName" class="text-input" placeholder="e.g., GTA VI, Stalker 2, Subnautica 2" />
+        </div>
+        <div>
+          <span class="field-label">Workload Presets</span>
+          <div class="filter-pills">
+            <button type="button" class="filter-pill" data-preset="esports">Light Esports</button>
+            <button type="button" class="filter-pill" data-preset="comp">Competitive</button>
+            <button type="button" class="filter-pill" data-preset="aaa">Heavy UE5 / AAA</button>
+            <button type="button" class="filter-pill" data-preset="cpu">CPU Sim</button>
+            <button type="button" class="filter-pill" data-preset="rt">Ultra / RT</button>
+          </div>
+        </div>
+        <div>
+          <div class="space-between" style="margin-bottom: 4px;">
+            <label for="cgGpu" class="field-label" style="margin: 0;">GPU Demand</label>
+            <span id="cgGpuVal" class="mono text-emerald" style="font-size: 12px; font-weight: 700;">6 / 10</span>
+          </div>
+          <input type="range" id="cgGpu" min="1" max="10" value="6" style="width: 100%; accent-color: var(--accent);" />
+        </div>
+        <div>
+          <div class="space-between" style="margin-bottom: 4px;">
+            <label for="cgCpu" class="field-label" style="margin: 0;">CPU Demand</label>
+            <span id="cgCpuVal" class="mono" style="font-size: 12px; font-weight: 700;">6 / 10</span>
+          </div>
+          <input type="range" id="cgCpu" min="1" max="10" value="6" style="width: 100%; accent-color: var(--accent);" />
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+          <div>
+            <div class="space-between" style="margin-bottom: 4px;">
+              <label for="cgVram" class="field-label" style="margin: 0;">VRAM Target</label>
+              <span id="cgVramVal" class="mono text-emerald" style="font-size: 12px; font-weight: 700;">6 GB</span>
+            </div>
+            <input type="range" id="cgVram" min="2" max="16" value="6" style="width: 100%; accent-color: var(--accent);" />
+          </div>
+          <div>
+            <label for="cgCap" class="field-label">FPS Cap</label>
+            <select id="cgCap" class="select-input">
+              <option value="0" selected>Uncapped</option>
+              <option value="60">60 FPS</option>
+              <option value="120">120 FPS</option>
+              <option value="144">144 FPS</option>
+            </select>
+          </div>
+        </div>
+        <div id="cgError" class="text-rose hidden" style="font-size: 12px; font-weight: 700;"></div>
+        <div class="flex-row" style="justify-content: flex-end; margin-top: 4px;">
+          <button type="button" id="cancelGameModalBtn" class="btn">Cancel</button>
+          <button type="button" id="saveGameModalBtn" class="btn btn-primary">Create &amp; Show FPS</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Amazon Affiliate Settings Modal -->
+  <div id="affiliateModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="space-between" style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+        <h3 style="font-size: 18px; font-weight: 800;">Amazon Associates Links</h3>
+        <button type="button" id="closeAffiliateBtn" class="btn" style="padding: 3px 9px;">&times;</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <p class="text-muted" style="font-size: 12px;">
+          Enter your Amazon Associates tracking ID (Store ID) below. It is saved only in your browser and automatically appended as <code>?tag=...</code> to all CPU, GPU, and Build Finder Amazon links.
+        </p>
+        <div>
+          <label for="amzTagInput" class="field-label">Amazon Associates Tag (Store ID)</label>
+          <input type="text" id="amzTagInput" class="text-input mono" value="rigbench04-20" placeholder="e.g., rigbench04-20" />
+        </div>
+        <div>
+          <label for="amzDomainSelect" class="field-label">Amazon Marketplace</label>
+          <select id="amzDomainSelect" class="select-input">
+            <option value="amazon.com">United States (amazon.com)</option>
+            <option value="amazon.ca">Canada (amazon.ca)</option>
+            <option value="amazon.co.uk">United Kingdom (amazon.co.uk)</option>
+            <option value="amazon.de">Germany (amazon.de)</option>
+            <option value="amazon.fr">France (amazon.fr)</option>
+            <option value="amazon.es">Spain (amazon.es)</option>
+            <option value="amazon.it">Italy (amazon.it)</option>
+            <option value="amazon.com.au">Australia (amazon.com.au)</option>
+            <option value="amazon.co.jp">Japan (amazon.co.jp)</option>
+          </select>
+        </div>
+        <div style="padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+          <div class="stat-label" style="margin-bottom: 4px;">Live Link Preview</div>
+          <div id="amzPreviewUrl" class="mono text-muted" style="font-size: 11px; word-break: break-all;">https://www.amazon.com/s?k=AMD+Ryzen+5+2600X&amp;i=computers&amp;tag=rigbench04-20</div>
+        </div>
+        <div style="padding: 12px; background: var(--bg); border: 1px solid var(--accent-border); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 8px;">
+          <div class="space-between">
+            <label for="sheetUrlInput" class="field-label accent" style="margin: 0;">Google Sheet Live Price Sync (No API Keys)</label>
+            <button type="button" id="downloadSheetTplBtn" class="btn" style="padding: 3px 8px; font-size: 10px;">Download CSV Template</button>
+          </div>
+          <input type="url" id="sheetUrlInput" class="text-input mono" placeholder="Paste Google Sheet link or Published CSV URL..." />
+          <div class="space-between">
+            <span id="sheetSyncStatus" class="mono text-muted" style="font-size: 10px;">Auto-syncs on load when set.</span>
+            <button type="button" id="syncSheetNowBtn" class="btn btn-accent-ghost" style="padding: 4px 10px; font-size: 11px;">Sync Sheet Now</button>
+          </div>
+        </div>
+        <div>
+          <label for="amzPriceApiInput" class="field-label">Live Price Averager API Endpoint (Optional PA-API Proxy)</label>
+          <input type="url" id="amzPriceApiInput" class="text-input mono" placeholder="https://your-worker.workers.dev/price" />
+          <p class="mono text-muted" style="font-size: 10px; margin-top: 4px;">Calls <code>?q=PART&amp;domain=amazon.com</code> and expects JSON <code>{"avgPrice":299,"sampleCount":5}</code> or <code>{"prices":[289,299,309]}</code>. Cached 24h.</p>
+        </div>
+        <div style="padding: 10px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);" class="space-between">
+          <div>
+            <div class="stat-label">Tracked Amazon Clicks (This Browser)</div>
+            <div class="mono text-muted" style="font-size: 10px; margin-top: 2px;">Verifies outbound links are firing with your tag.</div>
+          </div>
+          <span id="amzClickCount" class="mono text-emerald" style="font-size: 18px; font-weight: 700;">0</span>
+        </div>
+        <div class="flex-row" style="justify-content: space-between; margin-top: 4px;">
+          <div class="flex-row">
+            <button type="button" id="clearAffiliateBtn" class="btn">Clear Tag</button>
+            <button type="button" id="clearPriceCacheBtn" class="btn">Clear Saved Avgs</button>
+          </div>
+          <div class="flex-row">
+            <button type="button" id="cancelAffiliateBtn" class="btn">Cancel</button>
+            <button type="button" id="saveAffiliateBtn" class="btn btn-primary">Save</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Saved PCs Modal -->
+  <div id="savedPcsModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 540px;">
+      <div class="space-between" style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+        <h3 style="font-size: 18px; font-weight: 800;">Saved PCs</h3>
+        <button type="button" id="closeSavedPcsBtn" class="btn" style="padding: 3px 9px;">&times;</button>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 14px;">
+        <!-- Save New PC Form -->
+        <div style="padding: 12px; background: var(--surface-alt); border: 1px solid var(--border-strong); border-radius: var(--radius-sm); display: flex; flex-direction: column; gap: 10px;">
+          <div class="space-between">
+            <span class="field-label accent" style="margin: 0;">Save Configuration</span>
+            <div class="nav-tabs" id="saveSourceGroup" style="padding: 2px;">
+              <button type="button" class="seg-btn active" data-savesrc="current" style="padding: 3px 8px; font-size: 11px;">Current Rig</button>
+              <button type="button" class="seg-btn" data-savesrc="upgrade" style="padding: 3px 8px; font-size: 11px;">Upgraded Rig</button>
+              <button type="button" class="seg-btn" data-savesrc="builder" style="padding: 3px 8px; font-size: 11px;">Finder Build</button>
+            </div>
+          </div>
+
+          <div id="saveRigPreview" class="mono text-muted" style="font-size: 11px; padding: 7px 9px; background: var(--bg); border: 1px solid var(--border); border-radius: var(--radius-sm);">
+            Ryzen 5 2600X + RX 5500 XT · 16GB RAM
+          </div>
+
+          <div class="flex-row" style="gap: 8px;">
+            <input type="text" id="savePcNameInput" class="text-input" placeholder="Name your PC (e.g., My Main Rig, Dream 4K PC)..." maxlength="50" style="flex: 1;" />
+            <button type="button" id="confirmSavePcBtn" class="btn btn-primary" style="height: 40px; flex-shrink: 0;">Save PC</button>
+          </div>
+          <div id="savePcError" class="text-rose hidden" style="font-size: 11px; font-weight: 700;"></div>
+        </div>
+
+        <!-- Saved PCs List -->
+        <div>
+          <div class="space-between" style="margin-bottom: 8px;">
+            <span id="savedPcsListTitle" class="stat-label">Your Saved Rigs (Stored in Browser)</span>
+            <span id="savedPcsModalCount" class="mono text-muted" style="font-size: 10px;">0 saved</span>
+          </div>
+          <div class="flex-row" style="gap: 6px; margin-bottom: 6px; flex-wrap: wrap;">
+            <button type="button" id="exportSavedPcsBtn" class="btn" style="font-size: 11px; padding: 2px 10px;">Export Backup</button>
+            <button type="button" id="importSavedPcsBtn" class="btn" style="font-size: 11px; padding: 2px 10px;">Import Backup</button>
+            <input type="file" id="importSavedPcsInput" accept=".json" style="display: none;" />
+            <span class="mono text-muted" style="font-size: 10px;">Back up before updating the site</span>
+          </div>
+          <div id="savedPcsList" class="saved-pc-list"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Privacy Policy & Amazon Associates Disclosure Modal -->
+  <div id="privacyModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 540px;">
+      <div class="space-between" style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+        <h3 style="font-size: 18px; font-weight: 800;">Privacy Policy &amp; Affiliate Disclosure</h3>
+        <button type="button" id="closePrivacyBtn" class="btn" style="padding: 3px 9px;">&times;</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 12px; font-size: 12px; color: var(--muted); line-height: 1.6;">
+        <div>
+          <div class="stat-label" style="color: var(--text); margin-bottom: 4px;">Amazon Associates Disclosure</div>
+          <p><strong>As an Amazon Associate I earn from qualifying purchases.</strong> Outbound product links to Amazon include an affiliate tracking tag at no additional cost to you.</p>
+        </div>
+        <div>
+          <div class="stat-label" style="color: var(--text); margin-bottom: 4px;">Pricing &amp; Benchmark Estimates</div>
+          <p>Hardware prices displayed in Str1kers Benchmarking are estimated US retail market averages for planning purposes and are not real-time Amazon prices. Always click through to Amazon to view current live pricing and availability. Frame rate (FPS), wattage, and bottleneck figures are modeled estimates and will vary by system configuration, drivers, and game patches.</p>
+        </div>
+        <div>
+          <div class="stat-label" style="color: var(--text); margin-bottom: 4px;">Saved Builds &amp; Storage</div>
+          <p>Preferences and saved builds stay in your browser unless you sign in with Google. When signed in, saved builds are stored in Firebase Firestore under your account so they can sync across devices. You can sign out to return to local-only saves. Google authentication and Firebase process data under their respective privacy terms. When you click an outbound link to Amazon, Amazon may set cookies in accordance with Amazon's Privacy Notice to attribute qualifying purchases.</p>
+        </div>
+        <div class="flex-row" style="justify-content: flex-end; margin-top: 6px;">
+          <button type="button" id="okPrivacyBtn" class="btn btn-primary">Close</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal (Theme + Account) -->
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 520px;">
+      <div class="space-between" style="margin-bottom: 14px; padding-bottom: 10px; border-bottom: 1px solid var(--border);">
+        <h3 style="font-size: 18px; font-weight: 800;">Settings</h3>
+        <button type="button" id="closeSettingsBtn" class="btn" style="padding: 3px 9px;">&times;</button>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 16px;">
+        <!-- Theme -->
+        <div>
+          <div class="stat-label">Theme</div>
+          <div class="nav-tabs" role="radiogroup" aria-label="Color theme">
+            <button type="button" class="seg-btn" data-theme="dark">Dark</button>
+            <button type="button" class="seg-btn" data-theme="light">Light</button>
+            <button type="button" class="seg-btn" data-theme="system">System</button>
+          </div>
+          <p class="mono text-muted" style="font-size: 11px; margin-top: 6px;">Chooses the app background color scheme.</p>
+        </div>
+
+        <!-- Account -->
+        <div style="border-top: 1px solid var(--border); padding-top: 12px;">
+          <div class="stat-label">Account</div>
+          <div id="settingsAccountStatus" class="mono text-muted" style="font-size: 11px; margin-bottom: 8px;">Local-only saves</div>
+          <button type="button" id="settingsSignInBtn" class="btn btn-primary" style="width: 100%;">Sign in with Google</button>
+          <button type="button" id="settingsSignOutBtn" class="btn" style="width: 100%; margin-top: 6px;">Sign out</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="../js/app.js"></script>
+
+</body>
+</html>
