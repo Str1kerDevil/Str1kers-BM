@@ -1621,7 +1621,7 @@
       function bindEvents() {
         const pageOfView = {
           focused: '../Focused-All-Games/',
-          library: '../Focused-All-Games/',
+          library: '../Focused-All-Games/?view=library',
           compared: '../Console-Parts/',
           worth: '../worth-upgrade/',
           builder: '../PC-Build-Finder/',
@@ -2409,6 +2409,11 @@
           const initialView = document.body.dataset.initialView;
           if (initialView && ['focused', 'library', 'compared', 'worth', 'builder'].includes(initialView)) {
             state.viewMode = initialView;
+          }
+          // Cross-page navigation may request a specific view (e.g. ?view=library)
+          const navView = new URLSearchParams(window.location.search).get('view');
+          if (navView && ['focused', 'library', 'compared', 'worth', 'builder'].includes(navView)) {
+            state.viewMode = navView;
           }
           renderAllPickers();
           bindEvents();
