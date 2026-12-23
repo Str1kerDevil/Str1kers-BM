@@ -36,6 +36,17 @@
           <button type="button" id="viewWorthBtn" class="seg-btn">Worth Upgrading?</button>
           <button type="button" id="viewBuilderBtn" class="seg-btn">PC Build Finder</button>
         </div>
+        <script>
+          (function(){
+            try {
+              var v = new URLSearchParams(location.search).get('view');
+              if (v === 'library') {
+                document.getElementById('viewFocusedBtn').classList.remove('active');
+                document.getElementById('viewLibraryBtn').classList.add('active');
+              }
+            } catch(e) {}
+          })();
+        </script>
         <button type="button" id="openSavedPcsBtn" class="btn">
           <span>Saved PCs</span>
           <span id="savedPcsCount" class="tech-badge" style="margin-left: 0;">0</span>
