@@ -1637,6 +1637,7 @@
             });
           } else {
             btn.addEventListener('click', () => {
+              saveState();
               location.href = pageOfView[view];
             });
           }
@@ -1929,10 +1930,13 @@
           });
         }
 
-        document.getElementById('viewConsoleEquivBtn').addEventListener('click', () => {
-          state.showConsoleEquivInline = !state.showConsoleEquivInline;
-          renderAll();
-        });
+        const viewConsoleEquivBtn = document.getElementById('viewConsoleEquivBtn');
+        if (viewConsoleEquivBtn) {
+          viewConsoleEquivBtn.addEventListener('click', () => {
+            state.showConsoleEquivInline = !state.showConsoleEquivInline;
+            renderAll();
+          });
+        }
 
         const consolePresetSelect = document.getElementById('consolePresetSelect');
         if (consolePresetSelect) {
@@ -2023,7 +2027,10 @@
         document.getElementById('openSavedPcsBtn').addEventListener('click', () => openSavedPcsModal());
         document.getElementById('saveCurRigBtn').addEventListener('click', () => openSavedPcsModal('current'));
         document.getElementById('saveUpRigBtn').addEventListener('click', () => openSavedPcsModal('upgrade'));
-        document.getElementById('bSaveBuildBtn').addEventListener('click', () => openSavedPcsModal('builder'));
+        const bSaveBuildBtn = document.getElementById('bSaveBuildBtn');
+        if (bSaveBuildBtn) {
+          bSaveBuildBtn.addEventListener('click', () => openSavedPcsModal('builder'));
+        }
         const shareBtn = document.getElementById('shareRigBtn');
         if (shareBtn) {
           shareBtn.addEventListener('click', () => {
