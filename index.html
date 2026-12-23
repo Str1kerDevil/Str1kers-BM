@@ -915,6 +915,50 @@
       font-weight: 700;
     }
 
+    .pin-badge {
+      display: inline-block;
+      font-size: 9px;
+      margin-left: 4px;
+      opacity: 0.9;
+    }
+
+    .picker-item.pinned {
+      background: var(--accent-soft);
+    }
+
+    .quick-game-chip.pinned {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .pin-toggle-picker {
+      margin-left: auto;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: var(--radius-sm);
+      line-height: 1;
+      opacity: 0.7;
+    }
+
+    .pin-toggle-picker:hover {
+      opacity: 1;
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .picker-item.pinned .pin-toggle-picker {
+      border-color: var(--accent);
+      color: var(--accent);
+      opacity: 1;
+    }
+
     .fps-ruler-box {
       border: 1px solid var(--border);
       border-radius: var(--radius);
@@ -1314,15 +1358,16 @@
     }
 
     .picker-dropdown {
-      position: absolute;
+      position: fixed;
       left: 0;
-      right: 0;
-      top: calc(100% + 4px);
+      top: 0;
       z-index: 1001;
       background: var(--surface);
       border: 1px solid var(--border-strong);
       border-radius: var(--radius);
-      overflow: hidden;
+      max-height: 150px;
+      overflow-y: auto;
+      box-sizing: border-box;
     }
 
     .picker-search-box {
@@ -1379,7 +1424,6 @@
     }
 
     .picker-list {
-      max-height: 250px;
       overflow-y: auto;
     }
 
@@ -3375,7 +3419,29 @@
         { id: 'arc-raiders', name: 'ARC Raiders', category: 'Shooter', baseCpuFps: 135, baseGpuFps: 130, vramBase: 8, ramSensitive: true, fpsCap: 0, tips: ['Use DLSS/FSR Balanced at 1440p for smooth combat.', 'Lower Global Illumination one step for 15–20% more FPS.'] },
         { id: 'ac-shadows', name: "Assassin's Creed Shadows", category: 'AAA', baseCpuFps: 105, baseGpuFps: 92, vramBase: 10, ramSensitive: true, fpsCap: 0, tips: ['Lower Volumetric Clouds and Shadows for cleaner frametimes.', 'Enable Frame Generation if base FPS is above 45–50 FPS.'] },
         { id: 'fh6', name: 'Forza Horizon 6', category: 'Racing', baseCpuFps: 145, baseGpuFps: 138, vramBase: 8, ramSensitive: false, fpsCap: 0, tips: ['Use High Environment Geometry to avoid pop-in.', 'MSAA off + DLSS/FSR Quality yields big GPU headroom.'] },
-        { id: 'elden-ring', name: 'Elden Ring', category: 'AAA', baseCpuFps: 120, baseGpuFps: 135, vramBase: 6, ramSensitive: false, fpsCap: 60, tips: ['Engine is capped at 60 FPS by default.', 'Keep Ray Tracing off unless you have strong RT cores.'] }
+        { id: 'elden-ring', name: 'Elden Ring', category: 'AAA', baseCpuFps: 120, baseGpuFps: 135, vramBase: 6, ramSensitive: false, fpsCap: 60, tips: ['Engine is capped at 60 FPS by default.', 'Keep Ray Tracing off unless you have strong RT cores.'] },
+        { id: 'gta5', name: 'Grand Theft Auto V', category: 'AAA', baseCpuFps: 155, baseGpuFps: 175, vramBase: 6, ramSensitive: true, fpsCap: 0, tips: ['Lower Population Variety and Distance Scaling for big CPU savings.', 'Use DLSS/FSR Quality to sharpen distant traffic.'] },
+        { id: 'rdr2', name: "Red Dead Redemption 2", category: 'AAA', baseCpuFps: 130, baseGpuFps: 115, vramBase: 8, ramSensitive: true, fpsCap: 0, tips: ['Disable MSAA entirely — it is extremely expensive.', 'Lower Terrain and Water Quality one step for smoother frametimes.'] },
+        { id: 'league', name: 'League of Legends', category: 'Esports', baseCpuFps: 330, baseGpuFps: 360, vramBase: 2, ramSensitive: false, fpsCap: 0, tips: ['Play fullscreen with low settings for peak competitive FPS.', 'Cap FPS to your monitor refresh to reduce heat and power.'] },
+        { id: 'overwatch-2', name: 'Overwatch 2', category: 'Esports', baseCpuFps: 235, baseGpuFps: 245, vramBase: 4, ramSensitive: false, fpsCap: 0, tips: ['Enable NVIDIA Reflex to cut input latency.', 'Lower Render Scale for stable 1% lows in team fights.'] },
+        { id: 'r6-siege', name: "Tom Clancy's Rainbow Six Siege", category: 'Esports', baseCpuFps: 200, baseGpuFps: 210, vramBase: 5, ramSensitive: false, fpsCap: 0, tips: ['Disable V-Sync and cap FPS well above your refresh rate.', 'Turn TAA off for sharper targets at the cost of some aliasing.'] },
+        { id: 'bg3', "name": "Baldur's Gate 3", category: 'AAA', baseCpuFps: 110, baseGpuFps: 115, vramBase: 8, ramSensitive: true, fpsCap: 0, tips: ['Disable Volumetric Fog and lower Shadows in cities for smoother frametimes.', 'Fast SSD and extra RAM help with area streaming and load times.'] },
+        { id: 'starfield', name: 'Starfield', category: 'AAA', baseCpuFps: 125, baseGpuFps: 130, vramBase: 8, ramSensitive: true, fpsCap: 0, tips: ['Use FSR 2 Quality or DLSS for indoor-to-outdoor transitions.', 'Crowded cities favor CPU single-thread speed and more RAM.'] },
+        { id: 'hogwarts', name: 'Hogwarts Legacy', category: 'AAA', baseCpuFps: 115, baseGpuFps: 125, vramBase: 8, ramSensitive: true, fpsCap: 0, tips: ['Lower Population Density in Hogsmeade for better frametimes.', 'Disable Ray Traced Shadows unless you have strong RT cores.'] },
+        { id: 'alan-wake-2', name: 'Alan Wake 2', category: 'AAA', baseCpuFps: 100, baseGpuFps: 80, vramBase: 10, ramSensitive: true, fpsCap: 0, tips: ['Path tracing demands an RTX GPU; use DLSS Frame Generation above 45–50 FPS.', 'Keep Mesh Quality high — lowering it barely helps FPS.'] },
+        { id: 'rocket-league', name: 'Rocket League', category: 'Racing', baseCpuFps: 250, baseGpuFps: 270, vramBase: 3, ramSensitive: false, fpsCap: 0, tips: ['Disable V-Sync and cap FPS for consistent competitive input feel.', 'Lower Render Quality and Texture Detail for max FPS.'] },
+        { id: 'rust', name: 'Rust', category: 'Sandbox', baseCpuFps: 140, baseGpuFps: 150, vramBase: 7, ramSensitive: true, fpsCap: 0, tips: ['Lower Grass Distance and Texture Quality for big FPS gains.', 'Rust is CPU-heavy — fast single-core speed matters most.'] },
+        { id: 'msfs-2020', name: 'Microsoft Flight Simulator 2020', category: 'AAA', baseCpuFps: 100, baseGpuFps: 115, vramBase: 8, ramSensitive: true, fpsCap: 0, tips: ['Lower Terrain LOD and Volumetric Clouds for smoother flight.', '32 GB+ RAM helps with large airport sceneries and add-ons.'] },
+        { id: 'marvel-rivals', name: 'Marvel Rivals', category: 'Esports', baseCpuFps: 190, baseGpuFps: 200, vramBase: 6, ramSensitive: false, fpsCap: 0, tips: ['Enable NVIDIA Reflex to cut input latency.', 'Lower Shadow Quality and Effects for stable 1% lows in team fights.'] },
+        { id: 'dota-2', name: 'Dota 2', category: 'Esports', baseCpuFps: 300, baseGpuFps: 320, vramBase: 4, ramSensitive: false, fpsCap: 0, tips: ['Play fullscreen with low settings for peak competitive FPS.', 'Cap FPS to your monitor refresh to reduce heat and power.'] },
+        { id: 'diablo-4', name: 'Diablo IV', category: 'AAA', baseCpuFps: 125, baseGpuFps: 135, vramBase: 8, ramSensitive: true, fpsCap: 0, tips: ['Lower Crowd Density and Shadows in towns for smoother frametimes.', 'Fast SSD helps with dungeon streaming and load times.'] },
+        { id: 'black-myth-wukong', name: 'Black Myth: Wukong', category: 'AAA', baseCpuFps: 100, baseGpuFps: 105, vramBase: 10, ramSensitive: true, fpsCap: 0, tips: ['Use DLSS/FSR Quality to sharpen distant scenery.', 'Keep Ray Traced Shadows off unless you have strong RT cores.'] },
+        { id: 'monster-hunter-wilds', name: 'Monster Hunter Wilds', category: 'AAA', baseCpuFps: 110, baseGpuFps: 115, vramBase: 9, ramSensitive: true, fpsCap: 0, tips: ['Use DLSS/FSR Balanced at 1440p for smooth combat.', 'Lower Volumetric Clouds for cleaner frametimes.'] },
+        { id: 'sims-4', name: 'The Sims 4', category: 'Sandbox', baseCpuFps: 200, baseGpuFps: 220, vramBase: 4, ramSensitive: true, fpsCap: 0, tips: ['Large households and lots favour faster CPU single-core speed.', 'Lower Lot Detail for smoother performance in busy neighbourhoods.'] },
+        { id: 'satisfactory', name: 'Satisfactory', category: 'Sandbox', baseCpuFps: 130, baseGpuFps: 140, vramBase: 7, ramSensitive: true, fpsCap: 0, tips: ['Large factories are CPU-heavy — fast single-core speed matters most.', 'Lower Draw Distance and Shadows for big FPS gains.'] },
+        { id: 'tekken-8', name: 'Tekken 8', category: 'Esports', baseCpuFps: 240, baseGpuFps: 250, vramBase: 4, ramSensitive: false, fpsCap: 0, tips: ['Enable NVIDIA Reflex to cut input latency.', 'Lower Effects Quality for crisp, consistent frames.'] },
+        { id: 'warzone', name: 'Call of Duty: Warzone', category: 'Shooter', baseCpuFps: 150, baseGpuFps: 160, vramBase: 8, ramSensitive: true, fpsCap: 0, tips: ['Set Spot Shadow Quality to Low for a big FPS boost.', 'Use FidelityFX CAS or DLSS Quality for crisp distant targets.'] },
+        { id: 'horizon-forbidden-west', name: 'Horizon Forbidden West', category: 'AAA', baseCpuFps: 115, baseGpuFps: 125, vramBase: 8, ramSensitive: true, fpsCap: 0, tips: ['Lower Volumetric Clouds and Shadows for cleaner frametimes.', 'Use DLSS/FSR Quality to sharpen distant scenery.'] }
       ];
 
       const MC_SHADERS = [
@@ -3416,6 +3482,15 @@
           localStorage.setItem('str1kers_custom_gpus', JSON.stringify(GPUS.filter(g => String(g.id).startsWith('custom-'))));
           localStorage.setItem('str1kers_custom_games', JSON.stringify(GAMES.filter(g => String(g.id).startsWith('cg-'))));
         } catch (_) {}
+      }
+
+      function togglePinned(gameId) {
+        const idx = state.pinnedGames.indexOf(gameId);
+        if (idx >= 0) state.pinnedGames.splice(idx, 1);
+        else state.pinnedGames.push(gameId);
+        try { localStorage.setItem('str1kers_pinned_games', JSON.stringify(state.pinnedGames)); } catch (_) {}
+        renderAllPickers();
+        renderAll();
       }
 
       function applyUrlParams() {
@@ -3494,6 +3569,7 @@
         benchMode: 'gpu',
         libSearch: '',
         libCat: 'All',
+        pinnedGames: [],
         openPicker: null,
         pickerSearch: '',
         pickerVendor: 'All',
@@ -3527,6 +3603,10 @@
         priceCache: (() => { try { return JSON.parse(safeGet('rigbench_price_cache', '{}')) || {}; } catch (_) { return {}; } })(),
         amazonClicks: parseInt(safeGet('rigbench_amz_clicks', '0'), 10) || 0
       };
+
+      // Restore user-pinned games from localStorage
+      const savedPinnedGames = (() => { try { return JSON.parse(safeGet('str1kers_pinned_games', '[]')) || []; } catch (_) { return []; } })();
+      state.pinnedGames = Array.isArray(savedPinnedGames) ? savedPinnedGames : [];
 
       function esc(str) {
         return String(str == null ? '' : str)
@@ -3698,15 +3778,23 @@
                 ` : ''}
               </div>
               <div class="picker-list">
-                ${filtered.map(item => `
-                  <button type="button" class="picker-item ${item.id === config.value ? 'selected' : ''}" data-ppick="${esc(item.id)}">
-                    <div>
-                      <div class="item-name">${esc(item.name)}</div>
-                      <div class="item-meta">${esc(config.sub(item))}</div>
+                ${filtered.map(item => {
+                  const isPinned = config.showPin && (state.pinnedGames || []).includes(item.id);
+                  return `
+                  <button type="button" class="picker-item ${item.id === config.value ? 'selected' : ''} ${isPinned ? 'pinned' : ''}" data-ppick="${esc(item.id)}" style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+                    <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
+                      <div class="item-name" style="min-width:0;overflow:hidden;">${esc(item.name)}${isPinned ? ' <span class="pin-badge" title="Pinned">📌</span>' : ''}</div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        ${config.showPin ? `
+                          <button type="button" class="pin-toggle-picker" data-ppin="${esc(item.id)}" title="${isPinned ? 'Unpin game' : 'Pin game'}">${isPinned ? '★' : '☆'}</button>
+                        ` : ''}
+                        ${config.badge ? `<span class="item-badge">${esc(config.badge(item))}</span>` : ''}
+                      </div>
                     </div>
-                    ${config.badge ? `<span class="item-badge">${esc(config.badge(item))}</span>` : ''}
+                    <div class="item-meta" style="width:100%;">${esc(config.sub(item))}</div>
                   </button>
-                `).join('') || `<div class="mono text-muted" style="padding:14px;text-align:center;font-size:11px;">No matches found</div>`}
+                `;
+                }).join('') || `<div class="mono text-muted" style="padding:14px;text-align:center;font-size:11px;">No matches found</div>`}
               </div>
             </div>
           ` : ''}
@@ -3754,6 +3842,29 @@
             renderAll();
           });
         });
+        el.querySelectorAll('[data-ppin]').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            e.preventDefault();
+            togglePinned(btn.dataset.ppin);
+          });
+        });
+
+        // Position the dropdown fixed right below the trigger button so it
+        // always opens downward with an internal scrollbar, no matter the
+        // parent layout (flex, grid, etc.).
+        if (isOpen) {
+          const drop = el.querySelector('[data-pdrop]');
+          if (drop) {
+            const rect = el.getBoundingClientRect();
+            drop.style.position = 'fixed';
+            drop.style.left = rect.left + 'px';
+            drop.style.width = rect.width + 'px';
+            drop.style.top = (rect.bottom + 4) + 'px';
+            drop.style.boxSizing = 'border-box';
+            drop.style.zIndex = '1001';
+          }
+        }
       }
 
       function renderAllPickers() {
@@ -3762,8 +3873,9 @@
           items: GAMES,
           value: state.gameId,
           vendors: ['Esports', 'Shooter', 'AAA', 'Sandbox', 'Racing'],
-          sub: g => `${g.category} • ~${g.vramBase}GB VRAM${g.fpsCap ? ` • ${g.fpsCap} FPS Cap` : ''}`,
+          sub: g => `~${g.vramBase}GB VRAM${g.fpsCap ? ` • ${g.fpsCap} FPS Cap` : ''}`,
           badge: g => g.category,
+          showPin: true,
           onSelect: id => { state.gameId = id; }
         });
         renderPicker('picker-cpu1', {
@@ -3911,10 +4023,18 @@
         document.getElementById('curAmzCpuLink').href = buildAmazonUrl(cpu1.name, false);
         document.getElementById('curAmzGpuLink').href = buildAmazonUrl(gpu1.name, false);
 
-        // Quick games bar
-        document.getElementById('quickGamesBar').innerHTML = GAMES.slice(0, 8).map(g =>
-          `<button type="button" class="quick-game-chip ${g.id === state.gameId ? 'active' : ''}" data-qgame="${esc(g.id)}">${esc(g.name)}</button>`
-        ).join('');
+        // Quick games bar — pinned games sort to the front
+        const pinnedSet = new Set(state.pinnedGames || []);
+        const orderedGames = [...GAMES].sort((a, b) => {
+          const ap = pinnedSet.has(a.id) ? 0 : 1;
+          const bp = pinnedSet.has(b.id) ? 0 : 1;
+          return ap - bp || GAMES.indexOf(a) - GAMES.indexOf(b);
+        }).slice(0, 8);
+
+        document.getElementById('quickGamesBar').innerHTML = orderedGames.map(g => {
+          const isPinned = pinnedSet.has(g.id);
+          return `<button type="button" class="quick-game-chip ${g.id === state.gameId ? 'active' : ''} ${isPinned ? 'pinned' : ''}" data-qgame="${esc(g.id)}">${esc(g.name)}${isPinned ? ' <span class="pin-badge" title="Pinned">📌</span>' : ''}</button>`;
+        }).join('');
         document.querySelectorAll('[data-qgame]').forEach(btn => {
           btn.addEventListener('click', () => { state.gameId = btn.dataset.qgame; renderAllPickers(); renderAll(); });
         });
