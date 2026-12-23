@@ -1047,13 +1047,46 @@
           bGameSel.value = state.gameId;
         }
         document.getElementById('bBudgetVal').textContent = `$${state.builderBudget.toLocaleString()}`;
-        const cpuPool = CPUS.filter(c => (state.builderCpuBrand === 'Any' || c.vendor === state.builderCpuBrand) && (state.builderSocket === 'Any' || c.socket === state.builderSocket) && c.price <= state.builderBudget * 0.25);
+        const budget = state.builderBudget;
+        const ramGb = budget >= 1400 ? 32 : 16;
+        const ramCost = ramGb === 32 ? 95 : 55;
+        const platformCost = 140 + 85 + 75 + 80; // motherboard + storage + PSU + case
+        const fixedCost = ramCost + platformCost;
+
+        // GPU drives FPS most — give it the largest share of the spendable budget
+        const spendable = Math.max(0, budget - fixedCost);
+        const gpuCap = spendable * 0.6;
+        const gpuPool = GPUS.filter(g =>
+          (state.builderGpuBrand === 'Any' || g.vendor === state.builderGpuBrand) &&
+          g.price <= gpuCap && g.score >= 88
+        );
+        let gpu = gpuPool.length ? gpuPool.reduce((best, g) => g.score > best.score ? g : best, gpuPool[0]) : GPUS[9];
+
+        // CPU gets what remains after GPU + fixed costs; pick the best score that fits
+        const cpuCap = Math.max(0, budget - fixedCost - gpu.price);
+        const cpuPool = CPUS.filter(c =>
+          (state.builderCpuBrand === 'Any' || c.vendor === state.builderCpuBrand) &&
+          (state.builderSocket === 'Any' || c.socket === state.builderSocket) &&
+          c.price <= cpuCap
+        );
         const cpu = cpuPool.length ? cpuPool.reduce((best, c) => c.score > best.score ? c : best, cpuPool[0]) : CPUS[4];
-        const gpuPool = GPUS.filter(g => (state.builderGpuBrand === 'Any' || g.vendor === state.builderGpuBrand) && g.price <= state.builderBudget * 0.45 && g.score >= 88);
-        const gpu = gpuPool.length ? gpuPool.reduce((best, g) => g.score > best.score ? g : best, gpuPool[0]) : GPUS[9];
-        const ramGb = state.builderBudget >= 1400 ? 32 : 16;
+
+        // If still meaningfully under budget, spend more on the GPU (biggest FPS impact)
+        let total = cpu.price + gpu.price + fixedCost;
+        if (total < budget * 0.85) {
+          const maxGpuPrice = budget - fixedCost - cpu.price;
+          const betterGpuPool = GPUS.filter(g =>
+            (state.builderGpuBrand === 'Any' || g.vendor === state.builderGpuBrand) &&
+            g.price <= maxGpuPrice && g.score > gpu.score && g.score >= 88
+          );
+          if (betterGpuPool.length) {
+            const betterGpu = betterGpuPool.reduce((best, g) => g.score > best.score ? g : best, betterGpuPool[0]);
+            const trialTotal = cpu.price + betterGpu.price + fixedCost;
+            if (trialTotal <= budget) { gpu = betterGpu; total = trialTotal; }
+          }
+        }
+
         state.lastBuiltRig = { cpu, gpu, ramGb };
-        const total = cpu.price + gpu.price + (ramGb === 32 ? 95 : 55) + 140 + 85 + 75 + 80;
         document.getElementById('bTotalCost').textContent = `$${total.toLocaleString()}`;
         document.getElementById('bPartsList').innerHTML = `
           <tr><td class="mono text-muted">CPU</td><td><strong>${esc(cpu.name)}</strong></td><td class="mono" style="text-align:right;">${cpu.tdp || 65}W</td><td class="mono text-emerald" style="text-align:right;">~$${cpu.price}</td></tr>
