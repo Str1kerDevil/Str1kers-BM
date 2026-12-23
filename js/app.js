@@ -1047,8 +1047,10 @@
           bGameSel.value = state.gameId;
         }
         document.getElementById('bBudgetVal').textContent = `$${state.builderBudget.toLocaleString()}`;
-        const cpu = CPUS.find(c => (state.builderCpuBrand === 'Any' || c.vendor === state.builderCpuBrand) && (state.builderSocket === 'Any' || c.socket === state.builderSocket) && c.price <= state.builderBudget * 0.25) || CPUS[4];
-        const gpu = GPUS.find(g => (state.builderGpuBrand === 'Any' || g.vendor === state.builderGpuBrand) && g.price <= state.builderBudget * 0.45 && g.score >= 88) || GPUS[9];
+        const cpuPool = CPUS.filter(c => (state.builderCpuBrand === 'Any' || c.vendor === state.builderCpuBrand) && (state.builderSocket === 'Any' || c.socket === state.builderSocket) && c.price <= state.builderBudget * 0.25);
+        const cpu = cpuPool.length ? cpuPool.reduce((best, c) => c.score > best.score ? c : best, cpuPool[0]) : CPUS[4];
+        const gpuPool = GPUS.filter(g => (state.builderGpuBrand === 'Any' || g.vendor === state.builderGpuBrand) && g.price <= state.builderBudget * 0.45 && g.score >= 88);
+        const gpu = gpuPool.length ? gpuPool.reduce((best, g) => g.score > best.score ? g : best, gpuPool[0]) : GPUS[9];
         const ramGb = state.builderBudget >= 1400 ? 32 : 16;
         state.lastBuiltRig = { cpu, gpu, ramGb };
         const total = cpu.price + gpu.price + (ramGb === 32 ? 95 : 55) + 140 + 85 + 75 + 80;
