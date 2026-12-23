@@ -3779,15 +3779,11 @@
               </div>
               <div class="picker-list">
                 ${filtered.map(item => {
-                  const isPinned = config.showPin && (state.pinnedGames || []).includes(item.id);
                   return `
-                  <button type="button" class="picker-item ${item.id === config.value ? 'selected' : ''} ${isPinned ? 'pinned' : ''}" data-ppick="${esc(item.id)}" style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
+                  <button type="button" class="picker-item ${item.id === config.value ? 'selected' : ''}" data-ppick="${esc(item.id)}" style="display:flex;flex-direction:column;gap:4px;align-items:flex-start;">
                     <div style="display:flex;align-items:center;justify-content:space-between;width:100%;">
-                      <div class="item-name" style="min-width:0;overflow:hidden;">${esc(item.name)}${isPinned ? ' <span class="pin-badge" title="Pinned">📌</span>' : ''}</div>
+                      <div class="item-name" style="min-width:0;overflow:hidden;">${esc(item.name)}</div>
                       <div style="display:flex;align-items:center;gap:6px;">
-                        ${config.showPin ? `
-                          <button type="button" class="pin-toggle-picker" data-ppin="${esc(item.id)}" title="${isPinned ? 'Unpin game' : 'Pin game'}">${isPinned ? '★' : '☆'}</button>
-                        ` : ''}
                         ${config.badge ? `<span class="item-badge">${esc(config.badge(item))}</span>` : ''}
                       </div>
                     </div>
@@ -3872,10 +3868,8 @@
           label: 'Target Game',
           items: GAMES,
           value: state.gameId,
-          vendors: ['Esports', 'Shooter', 'AAA', 'Sandbox', 'Racing'],
           sub: g => `~${g.vramBase}GB VRAM${g.fpsCap ? ` • ${g.fpsCap} FPS Cap` : ''}`,
           badge: g => g.category,
-          showPin: true,
           onSelect: id => { state.gameId = id; }
         });
         renderPicker('picker-cpu1', {
